@@ -1,0 +1,40 @@
+name: Identificar grupos Telegram
+
+on:
+  workflow_dispatch:
+
+jobs:
+  identificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener grupos
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import urllib.request
+
+          token = os.environ["BOT_TOKEN"]
+          url = f"https://api.telegram.org/bot{token}/getUpdates"
+
+          try:
+              with urllib.request.urlopen(url) as r:
+                  data = json.load(r)
+          except Exception:
+              raise SystemExit("Error al conectar con Telegram")
+
+          grupos = {}
+          for update in data.get("result", []):
+              for campo in ("message", "channel_post", "my_chat_member"):
+                  chat = update.get(campo, {}).get("chat", {})
+                  if chat.get("type") in ("group", "supergroup", "channel"):
+                      grupos[chat["id"]] = chat.get("title", "")
+
+          for id_grupo, nombre in grupos.items():
+              print(nombre, ":", id_grupo)
+
+          if not grupos:
+              print("No se encontraron grupos. Envia nuevos comandos.")
+          PY
