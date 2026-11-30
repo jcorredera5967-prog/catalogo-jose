@@ -7,7 +7,7 @@ from telegram.ext import Application, InlineQueryHandler, MessageHandler, filter
 TOKEN = os.environ.get("BOT_TOKEN", "")
 TOKEN_AVISOS = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 URL_CSV = "https://jcorredera5967-prog.github.io/catalogo-jose/catalogo.csv"
-URL_WEB = "https://jcorredera5967-prog.github.io/catalogo-jose/"
+URL_WEB = "https://jcorredera5967-prog.github.io/catalogo-jose/index_v2.html"
 
 logging.basicConfig(level=logging.INFO)
 logging.getLogger("httpcore").setLevel(logging.CRITICAL)
