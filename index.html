@@ -60,7 +60,7 @@ function parseCSV(text){
 function safeImage(url){return /^https:\/\/(image\.tmdb\.org|.*)$/.test(url||'')?url:''}
 function render(){
  const q=$('#search').value.trim().toLocaleLowerCase('es'), cat=$('#category').value;
- const filtered=films.filter(f=>(!cat||f.Categoría===cat)&&(!q||['Título','Categoría','Carpeta','Género','Director','Reparto','Sinopsis'].some(k=>(f[k]||'').toLocaleLowerCase('es').includes(q))));
+ const filtered=films.filter(f=>(!cat||f.Categoría===cat)&&(!q||['Título','Categoría','CategoriaOriginal','Carpeta','Género','Director','Reparto','Sinopsis'].some(k=>(f[k]||'').toLocaleLowerCase('es').includes(q))));
  $('#status').textContent=`${filtered.length.toLocaleString('es')} de ${films.length.toLocaleString('es')} títulos`;
  const grid=$('#catalog');grid.replaceChildren();
  if(!filtered.length){grid.innerHTML='<div class="empty">No se han encontrado títulos.</div>';return;}
@@ -95,8 +95,15 @@ $('#search').addEventListener('input',render);$('#category').addEventListener('c
 $('#close').addEventListener('click',()=>$('#modal').close());
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))$('#modal').close();});
 fetch(CSV_URL).then(r=>{if(!r.ok)throw new Error(`No se pudo cargar catalogo.csv (${r.status})`);return r.text();})
-.then(text=>{films=parseCSV(text).reverse();if(!films.length)throw new Error('El archivo catalogo.csv está vacío o no tiene el formato esperado.');
- const cats=[...new Set(films.map(f=>f.Categoría).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+.then(text=>{films=parseCSV(text).reverse();
+ films.forEach(f=>{
+  const original=(f.Categoría||'').trim();
+  const key=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
+  f.CategoriaOriginal=original;
+  if(['peliculas','pelfculas','sagas'].includes(key)) f.Categoría='Películas';
+  else if(['series','series clasicas','la serieteca','serieteca'].includes(key)) f.Categoría='Series';
+ });if(!films.length)throw new Error('El archivo catalogo.csv está vacío o no tiene el formato esperado.');
+ const cats=['Películas','Series'];
  cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('#category').append(o);});
  render();
 }).catch(err=>{$('#status').textContent='Error al cargar el catálogo: '+err.message;$('#catalog').innerHTML='<div class="empty">Comprueba que <strong>index.html</strong> y <strong>catalogo.csv</strong> estén juntos en la carpeta publicada de GitHub Pages.</div>';console.error(err);});
