@@ -95,7 +95,7 @@ $('#search').addEventListener('input',render);$('#category').addEventListener('c
 $('#close').addEventListener('click',()=>$('#modal').close());
 $('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))$('#modal').close();});
 fetch(CSV_URL).then(r=>{if(!r.ok)throw new Error(`No se pudo cargar catalogo.csv (${r.status})`);return r.text();})
-.then(text=>{films=parseCSV(text);if(!films.length)throw new Error('El archivo catalogo.csv está vacío o no tiene el formato esperado.');
+.then(text=>{films=parseCSV(text).reverse();if(!films.length)throw new Error('El archivo catalogo.csv está vacío o no tiene el formato esperado.');
  const cats=[...new Set(films.map(f=>f.Categoría).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
  cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('#category').append(o);});
  render();
